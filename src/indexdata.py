@@ -1887,18 +1887,18 @@ def main(argv):
     myrecs = 0
     for i in range(0,len(files2ingest),mystep):
         mylist = files2ingest[i:i+mystep]
-        myrecs += len(mylist)
         try:
-            mysolr.index_record(records2ingest=mylist, addThumbnail=tflg)
+            if mysolr.index_record(records2ingest=mylist, addThumbnail=tflg):
+                myrecs += len(mylist)
+                mylog.info('%d records out of %d have been ingested...', myrecs, len(files2ingest))
         except Exception as e:
             mylog.warning('Something failed during indexing %s', e)
-        mylog.info('%d records out of %d have been ingested...', myrecs, len(files2ingest))
         del mylist
 
     if myrecs != len(files2ingest):
-        mylog.warning('Inconsistent number of records processed.')
+        mylog.warning('%d records were not ingested.', len(files2ingest) - myrecs)
     # Report status
-    mylog.info("Number of files processed were: %d", len(files2ingest))
+    mylog.info("Number of records successfully ingested: %d", myrecs)
 
     # Add a commit to solr at end of run, according to magnarem auto commit is done every 10 minutes
     if args.always_commit:
